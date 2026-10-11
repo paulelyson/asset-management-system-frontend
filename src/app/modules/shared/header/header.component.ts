@@ -1,15 +1,14 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { DialogService } from '../../../services/dialog.service';
 import { AuthService } from '../../../services/auth.service';
 import { INVENTORY_ROLES } from '../../../models/data/user-profile.model';
 import { environment } from '../../../../environments/environment';
-import { Avatar, Button, Menu, MenuItem } from '@paulelyson/elyui';
+import { Avatar, Button, Menu, MenuItem, Navbar, NavLink } from '@paulelyson/elyui';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, Avatar, Button, Menu],
+  imports: [Avatar, Button, Menu, Navbar],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
 })
@@ -70,6 +69,16 @@ export class HeaderComponent {
 
   canAccessInventory = computed(() => {
     return this.isLoggedIn() && this.authService.hasRole(INVENTORY_ROLES);
+  });
+
+  // Recomputes when the profile lands, so Inventory appears without a reload.
+  links = computed<NavLink[]>(() => {
+    if (!this.isLoggedIn()) return [];
+    return [
+      ...(this.canAccessInventory() ? [{ label: 'Inventory', route: '/inventory' }] : []),
+      { label: 'Borrow', route: '/borrow' },
+      { label: 'Borrowed Equipment', route: '/borrowed-equipment' },
+    ];
   });
 
   constructor() {

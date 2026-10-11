@@ -1,75 +1,22 @@
-#header {
-  background-color: var(--color-bg-header);
-  height: 75px;
-
-  /**/
-  padding: 0 3.5rem;
-  margin: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+:host {
+  display: block;
 }
 
-#header .nav-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 35px;
-  flex: 1;
-
-  .logo-wrapper {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 5px;
-
-    .title {
-      font-size: 1.8rem;
-      font-weight: 600;
-      line-height: 1.5;
-      color: var(--color-text-primary-strong);
-    }
-  }
+/* AMS's own values for the layout tokens elyui leaves to each app. */
+ely-navbar {
+  --color-bg-navbar: var(--color-bg-header);
+  --navbar-height: 75px;
+  --navbar-padding-inline: 3.5rem;
+  --navbar-gap: 35px;
 }
 
-#header .nav-wrapper .navigation {
-  display: flex;
-  align-items: center;
-  gap: 35px;
-  padding: 0;
-  li {
-    list-style: none;
-    a {
-      position: relative;
-      font-size: 1rem;
-      font-weight: 550;
-      line-height: 1.5;
-      color: var(--color-text-primary-strong);
-      display: inline-block;
-      text-decoration: none;
-      cursor: pointer;
-
-      /* &:hover {
-        font-weight: 600;
-      } */
-
-      &::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -3px;
-        height: 2px;
-        background-color: currentColor;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-      }
-
-      &:hover::after {
-        opacity: 1;
-      }
-    }
-  }
+/* Logged out, the header floats transparently over the homepage. */
+ely-navbar.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  --navbar-padding-inline: 3%;
 }
 
 /* Projected into ely-menu's header, so it renders in the overlay but keeps this component's styles. */
@@ -88,23 +35,8 @@
   }
 }
 
-.transparent {
-  position: relative;
-}
-
-.transparent #header {
-  position: absolute;
-  background-color: transparent;
-  width: 100%;
-  padding: 0;
-}
-
-.transparent .nav-wrapper {
-  padding: 0 3%;
-}
-
 @media (max-width: 480px) {
-  #header {
-    padding: 0 0.5rem;
+  ely-navbar {
+    --navbar-padding-inline: 0.5rem;
   }
 }

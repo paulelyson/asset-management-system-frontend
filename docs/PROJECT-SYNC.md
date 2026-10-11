@@ -286,9 +286,23 @@ had no ARIA or keyboard support; the CDK supplies all of that. Call-site shape: 
 projected as the trigger and must now be **non-clickable** (`ely-menu` wraps it in its own
 `<button>`, so `[clickable]="true"` would nest interactive elements), the name and role lines go
 in a single `elyMenuHeader` element styled by the header, and the actions are `MenuItem[]`
-data handled in one `onAccountAction`. `mat-divider` left with the old component. kurikula's
-copy of the header still uses its own `menu/` and gets the same swap when the header work is
-mirrored there.
+data handled in one `onAccountAction`. `mat-divider` left with the old component.
+
+`navbar` adopted on **2026-10-12** (elyui `0.9.0`, which makes `@angular/router` a peer
+dependency): `app-header` is now a thin wrapper around `ely-navbar` — brand "Asset Management
+System" linking to `/borrow` (or `/login` when logged out), a `links` `computed` that adds
+Inventory only for `INVENTORY_ROLES`, and the `ely-menu` / Login + Register in the end slot.
+What it fixed from the audit: the current page's link is now marked (accent colour, underline,
+`aria-current="page"`), links get a keyboard focus ring, there is a `<nav>` landmark, the list
+markup is valid, and below 768px the links collapse into an `ely-menu` hamburger instead of
+overflowing. AMS-specific layout lives in `header.component.css` as overrides of elyui's
+`--navbar-*` tokens (75px height, 3.5rem padding, 35px link gap, `--color-bg-header`
+background); the logged-out transparent overlay is `[transparent]` plus an `.overlay` class
+that positions the host absolutely. One visible change: inactive links are now body-text
+colour, with green reserved for the active one — previously every link was green.
+
+kurikula's copy of the header still uses its own `menu/` and hand-rolled nav; it gets both
+swaps when the header work is mirrored there.
 
 Still not published, and still hand-rolled here: the dialogs. Migration happens one
 component at a time, only on the user's explicit go signal (per elyui's own `CLAUDE.md`) —
@@ -319,7 +333,8 @@ The map below is as audited 2026-09-13; every row of it held up:
 | `app-input` | `ely-input` | **`suffix_icon` → `suffixIcon`**, `suffix_icon_clickable` → `suffixIconClickable`, `inputType` → `type`, `width` takes `FieldWidth` not `'sm'\|'md'\|'lg'`; drops the Material `appearance`/`floatLabel` |
 | `app-autocomplete` | `ely-autocomplete` | **`AutocompleteOption.view` → `label`** (touches `register.component.ts`'s `departmentOptions`), `optionselected` → `optionSelected` emitting the whole option |
 | `SnackbarService` + `app-snackbar` | `SnackbarService` | elyui's service replaces both; `SnackBarConfig` → `ISnackBarConfig`. Note kurikula's local type has a typo'd `'dafault'` member |
-| `app-header`, the two dialogs | — | app-specific, stay hand-rolled |
+| `app-header` + `app-menu` | `ely-navbar` + `ely-menu` (0.9.0) | not in the 2026-09-13 audit — both were written for elyui later. Port AMS's header as-is (see "`navbar` adopted" above), keeping kurikula's own links and its Register → `/register` |
+| the two dialogs | — | app-specific, stay hand-rolled |
 
 Models that get deleted with them: `models/ui/button-config.model.ts`,
 `data-row.model.ts`, `snackbar-config.model.ts`, and `common.model.ts` minus
