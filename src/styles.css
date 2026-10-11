@@ -198,6 +198,12 @@
   --color-bg-header: #eaefdb;
   --color-bg-header-hover: #d2ead8;
 
+  /* elyui's menu panel, matched to the header. Must live here, not in the
+     header's CSS: the panel renders in an overlay outside the header. */
+  --color-bg-menu: var(--color-bg-header);
+  --color-bg-menu-hover: var(--color-bg-header-hover);
+  --color-border-menu: var(--color-border-success-idle);
+
   --color-text: #1a1b1f;
   --color-text-white: #e3e2e6;
   --color-text-gray: rgba(0, 0, 0, 0.54);

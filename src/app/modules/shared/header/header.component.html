@@ -10,7 +10,7 @@
   @if (isLoggedIn()) {
     <!-- The avatar is display-only here: ely-menu wraps it in its own
          trigger button, so it must not be clickable itself. -->
-    <ely-menu size="md" [items]="accountActions" (itemSelected)="onAccountAction($event)">
+    <ely-menu size="sm" [items]="accountActions" (itemSelected)="onAccountAction($event)">
       <ely-avatar [label]="userName()" [showLabel]="true" variant="primary" />
       <div elyMenuHeader class="account-details">
         <span class="account-name">{{ userName() }}</span>
