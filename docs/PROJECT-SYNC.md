@@ -276,6 +276,20 @@ the AMS copy's gold (`--accent`) label text or its `--primary-200` hover highlig
 the whole row — elyui's hover is a `filter: brightness(0.95)` on the circle only. Revisit
 only if the flatter hover affordance turns out to matter.
 
+`menu` adopted on **2026-10-11** (elyui `0.8.0`): `src/app/modules/shared/menu/` is deleted
+and the header's account dropdown is `ely-menu`. Unlike the components above this was not a
+migration — elyui's `Menu` is new, written for the header/navigation audit and built on
+`@angular/cdk/menu`. The
+hand-rolled menu never closed on its own (no outside-click, Escape or route change; Change
+Password left it open behind the dialog), was positioned against the viewport by accident, and
+had no ARIA or keyboard support; the CDK supplies all of that. Call-site shape: the avatar is
+projected as the trigger and must now be **non-clickable** (`ely-menu` wraps it in its own
+`<button>`, so `[clickable]="true"` would nest interactive elements), the name and role lines go
+in a single `elyMenuHeader` element styled by the header, and the actions are `MenuItem[]`
+data handled in one `onAccountAction`. `mat-divider` left with the old component. kurikula's
+copy of the header still uses its own `menu/` and gets the same swap when the header work is
+mirrored there.
+
 Still not published, and still hand-rolled here: the dialogs. Migration happens one
 component at a time, only on the user's explicit go signal (per elyui's own `CLAUDE.md`) —
 never batch-copy multiple components.

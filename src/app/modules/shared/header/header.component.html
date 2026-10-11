@@ -2,33 +2,29 @@
   <header id="header">
     <div class="nav-wrapper">
       <span style="flex: 1"></span>
-      <ul class="navigation">
-        @if (isLoggedIn()) {
+      @if (isLoggedIn()) {
+        <ul class="navigation">
           @if(canAccessInventory()) {
             <li><a routerLink="/inventory">Inventory</a></li>
           }
           <li><a routerLink="/borrow">Borrow</a></li>
           <li><a routerLink="/borrowed-equipment">Borrowed Equipment</a></li>
-          <div class="avatar-wrapper">
-            <ely-avatar
-              [label]="userName()"
-              [showLabel]="true"
-              [clickable]="true"
-              variant="primary"
-              (avatarClicked)="onAvatarClicked()"
-            />
-            <app-menu
-              [show]="showAvatarMenu()"
-              (onActionClicked)="onActionClicked($event)"
-              [title]="userName()"
-              [subtitles]="subtitles()"
-            />
+        </ul>
+        <!-- The avatar is display-only here: ely-menu wraps it in its own
+             trigger button, so it must not be clickable itself. -->
+        <ely-menu size="md" [items]="accountActions" (itemSelected)="onAccountAction($event)">
+          <ely-avatar [label]="userName()" [showLabel]="true" variant="primary" />
+          <div elyMenuHeader class="account-details">
+            <span class="account-name">{{ userName() }}</span>
+            @for (sub of subtitles(); track sub) {
+              <span class="account-subtitle">{{ sub }}</span>
+            }
           </div>
-        } @else {
-          <ely-button size="lg" (btnclicked)="login()" appearance="ghost"> Login </ely-button>
-          <ely-button size="lg" (btnclicked)="register()" appearance="filled" variant="accent"> Register </ely-button>
-        }
-      </ul>
+        </ely-menu>
+      } @else {
+        <ely-button size="lg" (btnclicked)="login()" appearance="ghost"> Login </ely-button>
+        <ely-button size="lg" (btnclicked)="register()" appearance="filled" variant="accent"> Register </ely-button>
+      }
     </div>
   </header>
 </div>

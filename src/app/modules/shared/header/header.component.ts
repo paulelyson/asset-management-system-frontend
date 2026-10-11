@@ -1,16 +1,15 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DialogService } from '../../../services/dialog.service';
-import { MenuComponent } from '../menu/menu.component';
 import { AuthService } from '../../../services/auth.service';
 import { INVENTORY_ROLES } from '../../../models/data/user-profile.model';
 import { environment } from '../../../../environments/environment';
-import { Avatar, Button } from '@paulelyson/elyui';
+import { Avatar, Button, Menu, MenuItem } from '@paulelyson/elyui';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, Avatar, MenuComponent, Button],
+  imports: [RouterLink, Avatar, Button, Menu],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
 })
@@ -46,7 +45,10 @@ export class HeaderComponent {
    */
   userName = computed(() => this.authService.profile()?.name ?? '');
 
-  showAvatarMenu = signal(false);
+  readonly accountActions: MenuItem[] = [
+    { value: 'change-password', label: 'Change Password', icon: 'password' },
+    { value: 'logout', label: 'Log Out', icon: 'logout', dividerBefore: true },
+  ];
 
   // Reads the profile signal, not the token: roles left the JWT. A signal is
   // what lets this recompute on its own once the profile request lands.
@@ -93,13 +95,11 @@ export class HeaderComponent {
     window.location.assign(environment.cms_url + '/register');
   }
 
-  onAvatarClicked(): void {
-    this.showAvatarMenu.update((show) => !show);
-  }
-
-  onActionClicked(event: string): void {
-    if (event === 'logout') {
-      this.showAvatarMenu.set(false);
+  // ely-menu closes itself on selection, so there's no open state to reset here.
+  onAccountAction(item: MenuItem): void {
+    if (item.value === 'change-password') {
+      this.dialogService.openChangePasswordDialog();
+    } else if (item.value === 'logout') {
       this.authService.logout();
     }
   }
