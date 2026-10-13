@@ -46,7 +46,7 @@ export class HeaderComponent {
 
   readonly accountActions: MenuItem[] = [
     { value: 'change-password', label: 'Change Password', icon: 'password' },
-    { value: 'logout', label: 'Log Out', icon: 'logout', dividerBefore: true },
+    { value: 'logout', label: 'Log Out', icon: 'logout', variant: 'danger', dividerBefore: true },
   ];
 
   // Reads the profile signal, not the token: roles left the JWT. A signal is
