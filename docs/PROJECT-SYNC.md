@@ -301,8 +301,12 @@ background); the logged-out transparent overlay is `[transparent]` plus an `.ove
 that positions the host absolutely. One visible change: inactive links are now body-text
 colour, with green reserved for the active one — previously every link was green.
 
-kurikula's copy of the header still uses its own `menu/` and hand-rolled nav; it gets both
-swaps when the header work is mirrored there.
+Mirrored to kurikula on **2026-10-13** (elyui `0.9.1`): same structure, brand "Curriculum
+Management System" → `/`, Users / Courses / Locations gated on `BACK_OFFICE_ROLES` (now shared
+with its route guards, the same fix AMS got with `INVENTORY_ROLES`), Register → `/register`, and
+its `layout/menu/` deleted. The menu panel colours (`--color-bg-menu`, `--color-bg-menu-hover`,
+`--color-border-menu`) are set in each app's global `styles.css`. Details in kurikula's
+`docs/ELYUI-MIGRATION.md`. Keep the two headers in step when either changes.
 
 Still not published, and still hand-rolled here: the dialogs. Migration happens one
 component at a time, only on the user's explicit go signal (per elyui's own `CLAUDE.md`) —
@@ -333,7 +337,7 @@ The map below is as audited 2026-09-13; every row of it held up:
 | `app-input` | `ely-input` | **`suffix_icon` → `suffixIcon`**, `suffix_icon_clickable` → `suffixIconClickable`, `inputType` → `type`, `width` takes `FieldWidth` not `'sm'\|'md'\|'lg'`; drops the Material `appearance`/`floatLabel` |
 | `app-autocomplete` | `ely-autocomplete` | **`AutocompleteOption.view` → `label`** (touches `register.component.ts`'s `departmentOptions`), `optionselected` → `optionSelected` emitting the whole option |
 | `SnackbarService` + `app-snackbar` | `SnackbarService` | elyui's service replaces both; `SnackBarConfig` → `ISnackBarConfig`. Note kurikula's local type has a typo'd `'dafault'` member |
-| `app-header` + `app-menu` | `ely-navbar` + `ely-menu` (0.9.0) | not in the 2026-09-13 audit — both were written for elyui later. Port AMS's header as-is (see "`navbar` adopted" above), keeping kurikula's own links and its Register → `/register` |
+| `app-header` + `app-menu` | `ely-navbar` + `ely-menu` (0.9.1) | **done 2026-10-13.** Not in the 2026-09-13 audit — both were written for elyui later. Ported from AMS's header, keeping kurikula's own links and its Register → `/register` |
 | the two dialogs | — | app-specific, stay hand-rolled |
 
 Models that get deleted with them: `models/ui/button-config.model.ts`,
