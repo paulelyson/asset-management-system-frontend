@@ -47,3 +47,45 @@ at every size. Library version bumped to `0.9.2`. No app CSS changes.
 - CMS (`localhost:4201`): the same for "Curriculum Management System", logged out and logged in.
 - At about 480px wide, the brand still truncates with an ellipsis and nothing is clipped
   vertically.
+
+---
+
+## 2. Header brand in the homepage gold
+
+- **Date:** 2026-10-24
+- **Area:** Header (`ely-navbar`) brand title, both apps
+- **Repos:** AMS, CMS (no elyui change)
+- **Status:** awaiting verification
+
+**Change.** The navbar brand title is now gold (`#f1b12b`) at weight 500 (elyui uses 600), matching the large homepage /
+landing-page title. Before, it used elyui's neutral `--navbar-accent`, which is the body-text
+colour.
+
+**How.** Each app's `src/styles.css` has:
+- A new semantic token in the Header block of `:root`:
+  `--color-text-brand: var(--color-accent)`. `--color-accent` already held `#f1b12b` in both
+  apps.
+- A new "Header Commons" rule, `ely-navbar .navbar .navbar__brand { color: var(--color-text-brand); font-weight: 500; }`.
+
+It's done app-side because elyui has no colour token for the brand alone. Setting
+`--navbar-accent` would also recolour the active link. The rule lives in the global sheet
+for the same reason as the Field Commons underline rule: global styles have no encapsulation
+attribute, so they reach elyui's internals without `::ng-deep`. The extra `.navbar` raises
+specificity to (0,2,1), which beats elyui's own `.navbar__brand[_ngcontent-*]` (0,2,0).
+
+**Known concern: contrast on the logged-in header.** Over the dark homepage image
+(transparent overlay header), the gold reads well. On the solid logged-in header
+(`--color-bg-header: #eaefdb`), it's about **1.6:1**, below WCAG's 3:1 minimum even for large
+text. Decide after seeing it. If it's too faint, one option is to keep the gold only on the overlay
+(`ely-navbar.overlay .navbar .navbar__brand`) and use a dark green (e.g.
+`--color-text-primary-strong`) on the solid header.
+
+**Follow-up candidate.** Both homepage titles still hardcode `#f1b12b`
+(AMS `homepage.component.css`, CMS `home.component.css`). Pointing them at
+`--color-text-brand` would leave one source for the colour.
+
+**Verify.**
+- AMS `/login` (overlay) and `/borrow` (logged in): "Asset Management System" is gold and visibly lighter in weight than before. The
+  active nav link stays its usual accent colour and is not gold.
+- CMS `localhost:4201`, logged out and logged in: the same for "Curriculum Management System".
+- Check that the gold is readable on the light logged-in header (see the concern above).

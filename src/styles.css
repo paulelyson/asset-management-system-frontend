@@ -197,6 +197,8 @@
   /* Header */
   --color-bg-header: #eaefdb;
   --color-bg-header-hover: #d2ead8;
+  /* The app's name: the gold of the homepage title, reused for the navbar brand. */
+  --color-text-brand: var(--color-accent);
 
   /* elyui's menu panel, matched to the header. Must live here, not in the
      header's CSS: the panel renders in an overlay outside the header. */
@@ -380,6 +382,21 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 12px;
+}
+
+/* Header Commons */
+
+/*
+ * The navbar brand in the app's gold, at the homepage title's 500 weight (elyui
+ * uses 600). elyui gives the brand no colour token of its
+ * own — it reads `--navbar-accent`, which also colours the active link — so this
+ * reaches into its template from the global sheet (see Field Commons below for why
+ * that works without `::ng-deep`). Under emulated encapsulation elyui's
+ * `.navbar__brand` is really (0,2,0); the extra `.navbar` makes this (0,2,1) so it wins.
+ */
+ely-navbar .navbar .navbar__brand {
+  color: var(--color-text-brand);
+  font-weight: 500;
 }
 
 /* Field Commons */
