@@ -259,3 +259,49 @@ now lists the toolbars too.
 - Searching still filters the list and updates the URL.
 - Badges still show, and on `/user` closing a badge still clears that filter.
 - The "New …" button still sits right before the search.
+
+---
+
+## 7. CMS toolbar badges: hide paging state, make filters closable
+
+- **Date:** 2026-10-24
+- **Area:** Filter badges in the CMS list toolbars (course, location, user)
+- **Repos:** CMS
+- **Status:** awaiting verification
+
+**Symptoms.**
+- Courses and Locations showed a **page** badge (e.g. "1"), and Courses also showed the active
+  **tab** ("Courses" / "Offerings"). Their toolbars ignored `filter.show`, and CMS's
+  `getFilterDisplay` hid only `page` (AMS hides `page` and `limit`).
+- No badge was closable on Courses or Locations (`[hasCloseIcon]="false"`, no handler). Users
+  already was.
+
+**Change.**
+- `shared/utils/filter.util.ts`: now matches AMS's `getFilterDisplay`, with the same parameter
+  order `(filter, unClosed, dontShow)` and the same `dontShow` default `['page', 'limit']`. No
+  caller passed arguments before, so swapping the order broke nothing.
+- `course.component.ts`: `getFilterDisplay(this.filter(), [], ['page', 'limit', 'tab'])`. The
+  tab is page state the tab strip already shows, so it isn't a filter.
+- course/location toolbar templates: badges are wrapped in `@if (filter.show)`, `size="sm"`,
+  `[hasCloseIcon]="filter.canClose"`, `(closed)="onBadgeClosed(filter)"`, the same as AMS and the
+  user toolbar.
+- course/location toolbar `.ts`: new `onBadgeClosed`. It clears that query param and resets
+  `page` to 1. user-toolbar's `onFilterClose` is renamed `onBadgeClosed` to match AMS, and gets
+  the same page reset.
+
+**Why the page reset.** These lists use "load more" with `page` in the URL, and only clear
+themselves on page 1. Closing a badge after loading page 2+ would append unfiltered rows to
+the filtered ones. Search already resets to page 1 for the same reason.
+
+**Candidate for AMS.** AMS's toolbars' `onBadgeClosed` doesn't reset `page`, and at least
+`/borrow` uses the same load-more pattern, so it likely has that bug. CMS also has no "Clear
+Filters" button (AMS shows one when any closable badge is visible).
+
+**Verify.**
+- CMS `/course`: no page or tab badge on either tab. Search "math", and a "math" badge
+  appears with a close icon. Close it, and the search badge goes, the URL loses `search`,
+  and the full list returns.
+- Same on `/location`.
+- `/course`: load more (page 2), then close the search badge. The list restarts from page 1
+  with no duplicate or mixed rows.
+- `/user`: the department and search badges still close, and the page badge never shows.
