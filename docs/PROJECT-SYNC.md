@@ -308,6 +308,9 @@ its `layout/menu/` deleted. The menu panel colours (`--color-bg-menu`, `--color-
 `--color-border-menu`) are set in each app's global `styles.css`. Details in kurikula's
 `docs/ELYUI-MIGRATION.md`. Keep the two headers in step when either changes.
 
+A design audit of both frontends started **2026-10-24**; every patch it produces (app-side or
+elyui) is logged in `docs/DESIGN-AUDIT.md`.
+
 Still not published, and still hand-rolled here: the dialogs. Migration happens one
 component at a time, only on the user's explicit go signal (per elyui's own `CLAUDE.md`) —
 never batch-copy multiple components.
