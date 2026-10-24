@@ -415,8 +415,14 @@ ely-navbar ely-button.header-login .btn-custom.ghost {
   border-color: var(--color-text-on-hero);
 }
 
-/* elyui's filled text is a fixed white, not a --btn-* token, so it's set directly. */
-ely-navbar ely-button.header-register .btn-custom.filled {
+/*
+ * Gold "brand" fill: the header's Register, and `class="btn-brand"` on any filled
+ * ely-button elsewhere (the borrow form's Submit Request). elyui's filled text is a
+ * fixed white, not a --btn-* token, so it's set directly. `:not(:disabled)` on the
+ * shared class keeps elyui's grey disabled state, which (0,3,1) would otherwise beat.
+ */
+ely-navbar ely-button.header-register .btn-custom.filled,
+ely-button.btn-brand .btn-custom.filled:not(:disabled) {
   --btn-fg: var(--color-text-brand);
   color: var(--color-text-on-brand);
 }
@@ -425,8 +431,10 @@ ely-navbar ely-button.header-register .btn-custom.filled {
 
 /*
  * Opt-in underline treatment for elyui fields: no fill, no top or side borders,
- * just the rule beneath. Used by the three toolbar search inputs and the login
- * dialog. Apply as `<ely-input class="field-underline" [hasRadius]="false" />` —
+ * just the rule beneath. Used by the three toolbar search inputs, the login
+ * dialog and the borrow form. Works on ely-input, ely-autocomplete and
+ * ely-datepicker (same `.field__box` markup in all three). Apply as
+ * `<ely-input class="field-underline" [hasRadius]="false" />` —
  * BOTH parts are needed; see the specificity note below for why the radius can't
  * be done here.
  *
@@ -446,7 +454,9 @@ ely-navbar ely-button.header-register .btn-custom.filled {
  * `.radiusless` after its size rules precisely to win that tie. Same trap applies
  * to padding if it ever needs overriding.
  */
-ely-input.field-underline .field__box {
+ely-input.field-underline .field__box,
+ely-autocomplete.field-underline .field__box,
+ely-datepicker.field-underline .field__box {
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--color-border-gray-idle);
@@ -460,7 +470,9 @@ ely-input.field-underline .field__box {
  * near-invisible #ced4da — and it restores the green underline these inputs had
  * as Material fill fields.
  */
-ely-input.field-underline .field__box:focus-within {
+ely-input.field-underline .field__box:focus-within,
+ely-autocomplete.field-underline .field__box:focus-within,
+ely-datepicker.field-underline .field__box:focus-within {
   border-bottom-color: var(--color-border-primary-active);
   box-shadow: inset 0 -1px 0 var(--color-border-primary-active);
 }

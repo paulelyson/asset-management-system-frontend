@@ -1,18 +1,19 @@
-<div class="course-offer-detail-container">
-  <span>Offer Code: {{ courseOffer.code }}</span>
-  <span>
-    Course:
-    {{ courseOffer.course | displayName: 'code' : 'title' }}
-  </span>
-  <span>
-    Instructor:
-    {{ courseOffer.instructor | displayName: 'firstName' : 'lastName' }}
-  </span>
-  <span>Schedule:</span>
-  @for (sched of courseOffer.schedule; track sched) {
-    <span>
-      {{ sched | displayName: 'day' : 'startTime' }} -
-      {{ sched | displayName: 'endTime' }}
-    </span>
-  }
+<!-- What the borrower picked, shown back so they can confirm it before submitting. -->
+<div class="offer-detail">
+  <div class="offer-detail__head">
+    <span class="offer-detail__title">{{ courseOffer.course | displayName: 'title' }}</span>
+    <span class="offer-detail__codes">{{ courseOffer.course | displayName: 'code' }} · {{ courseOffer.code }}</span>
+  </div>
+  <dl class="offer-detail__meta">
+    <dt>Instructor</dt>
+    <dd>{{ (courseOffer.instructor | displayName: 'firstName' : 'lastName') || 'Unassigned' }}</dd>
+    <dt>Schedule</dt>
+    <dd>
+      @for (sched of courseOffer.schedule; track $index) {
+        <span>{{ sched.day }} {{ sched.startTime }} – {{ sched.endTime }}</span>
+      } @empty {
+        <span>No schedule set</span>
+      }
+    </dd>
+  </dl>
 </div>

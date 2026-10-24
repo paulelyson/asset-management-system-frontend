@@ -418,3 +418,145 @@ verifying.
 **Verify.** After installing 0.9.2 and applying the CMS line: on CMS `/course`, Course Offerings tab, each
 schedule line is italic, light grey and smaller than Instructor/Offer Code. Nothing else in
 any list changes.
+
+---
+
+## 11. Borrow form fields: underline style
+
+- **Date:** 2026-10-24
+- **Area:** AMS `/borrow` → Open Borrow Form (`class-schedule` in the drawer)
+- **Repos:** AMS
+- **Status:** awaiting verification
+
+**Change.** All six form fields (Class/Subject and Purpose autocompletes, two datepickers, two
+time inputs) now use the same underline style as the toolbar searches and the login dialog:
+`class="field-underline"` + `[hasRadius]="false"`. Before, they were boxed with a grey fill.
+
+`field-underline` was an `ely-input`-only rule. In AMS's `src/styles.css`, both selectors (base
+and `:focus-within`) now also cover `ely-autocomplete` and `ely-datepicker`. All three
+components have the same `.field__box` markup and the same (0,2,0)/(0,3,0) rules, so the
+specificity note in the comment still applies unchanged.
+
+**Verify.** `/borrow` → Open Borrow Form:
+- Every field is an underline, with no box or fill.
+- Focus turns the line green.
+- The autocomplete dropdowns still open and select.
+- The datepicker calendar still opens.
+- The time inputs still accept a time.
+- Submitting with a missing field still shows "Please fill out all details."
+
+---
+
+## 12. Borrow form: course offering detail, reworked
+
+- **Date:** 2026-10-24
+- **Area:** `shared/course-offer-detail-card`, shown in the borrow form after picking a
+  class/subject (its only use)
+- **Repos:** AMS
+- **Status:** awaiting verification
+
+**Before.** A filled green box (`#cbe7d2` / `#324f2f`, hardcoded) of 10px text lines like
+"Offer Code: …", "Course: CODE Title", "Instructor: …", "Schedule:" followed by the
+times. The labels and values had the same weight, so nothing stood out. At 10px it was the
+smallest text on the page.
+
+**After.**
+- **Head:** the course title (bold, primary green), then `COURSE-CODE · OFFER-CODE` in grey.
+- **Then two label/value rows:** Instructor (falls back to "Unassigned", since instructors can
+  populate to null) and Schedule, one line per meeting (`Mon 08:00 – 10:00`). There's a
+  "No schedule set" fallback.
+- **Style:** a callout with a 3px primary left border and no fill, so it sits inside the
+  form's card without being another box.
+- **Tokens:** text at `--font-size-sm`, colours from tokens (`--color-text-primary-strong`,
+  `--color-text-gray-strong`, `--color-border-primary-idle`) instead of hex.
+- **Null safety:** title and codes go through the `displayName` pipe, which is null-safe.
+
+**Verify.**
+- `/borrow` → Open Borrow Form, then pick a class: the callout shows the title, codes,
+  instructor and schedule lines.
+- Pick an offering with no instructor: "Unassigned".
+- Pick one with several meetings: one line each.
+
+---
+
+## 13. Borrow page audit: findings (not yet changed)
+
+- **Date:** 2026-10-24
+- **Area:** AMS `/borrow`, whole page
+- **Status:** open. These are decisions to make; nothing below is changed yet.
+
+**Backgrounds: the main question.** The page currently stacks four surface colours, and none
+of them was chosen with the others in mind:
+
+| Surface | Colour | From |
+| --- | --- | --- |
+| Page (`body`) | Material surface, about `#f9f9ff` (bluish white) | `custom-theme.scss`. `background-color: var(--bg)` is commented out |
+| Drawer container + drawer | `#e1e8d7` (grey-green slab, full width) | `mat.sidenav-overrides` in `custom-theme.scss`. `/borrow` is the only `mat-drawer` in the app |
+| Equipment cards, added-equipment cards, form card | `--card-bg` `#fcf8eb` (cream) | component CSS |
+| Form card border | `--accent` `#f1b12b` (gold) | `class-schedule.component.css` |
+
+Recommendation: drop the slab. Make the drawer container and content transparent so the
+equipment grid sits on the page background like every other list (Inventory and Borrowed
+Equipment have no slab). Mark the drawer panel off with a 1px left border instead of a fill.
+Give the cream cards a 1px `--color-border-gray-idle` border so they keep their edge on the
+lighter background. Separately, decide whether `body` should go back to `--bg` (`#fcfdf8`,
+green-tinted) to match the header and dialogs, instead of Material's bluish surface. That one
+is app-wide, not borrow-only.
+
+**Form (`class-schedule`).**
+- Every field has a section heading and a label saying the same thing: "Purpose" heading over
+  "Purpose*", "Start Date of Use" over "Start date". The first heading, "Subject and
+  Purpose", sits over only the subject field, because Purpose has its own heading. Keep one
+  of the two (labels are the accessible one).
+- Required markers are inconsistent: `*` on Class/Subject, Purpose and both times, but not on
+  either date, though all six are `Validators.required`.
+- ~~Submit Request is `variant="accent"`, tonal: a light-blue button, the only blue on the page.~~ Done in #14.
+- The card uses legacy tokens (`--accent`, `--card-bg`, `--primary-700`) where the rest of the
+  audit moved to `--color-*`.
+
+**Equipment card.**
+- `.equipment-name` declares `font-size` and `font-weight` twice (13px/500, then 14px/600),
+  so the first pair is dead.
+- The `mat-icon { … }` rule in the card's CSS can't reach inside `ely-icon` (emulated
+  encapsulation), so it's dead too.
+- `<img>` has no `alt`.
+
+**Added-equipment card (drawer).**
+- `.quantity` has `cursor: pointer` but isn't clickable.
+- `<img>` has no `alt`.
+
+**Page / drawer.**
+- Empty states are bare text: "No items." is unstyled, and "No equipment added yet." is a
+  centred span.
+- `.bottom-action-wrapper` in `borrow.component.css` is unused.
+- "Open Borrow Form" toggles the drawer, but the label never changes to "Close…".
+- The drawer is `mode="side"` at a fixed 320px with no small-screen fallback (`mode="over"`),
+  so on a phone it squeezes the equipment grid.
+- `borrow.component.ts` `onSubmitRequest` has a leftover `console.log('payload', …)`.
+
+---
+
+## 14. Borrow form: Submit Request styled like Register
+
+- **Date:** 2026-10-24
+- **Area:** AMS `/borrow` → borrow form's Submit Request
+- **Repos:** AMS
+- **Status:** awaiting verification
+
+**Change.** Submit Request was a tonal `accent` button (light blue, the only blue on the
+page). It's now the header Register look: filled brand gold (`--color-text-brand`) with dark
+brown text (`--color-text-on-brand`).
+
+**How.** The Register rule in AMS's `src/styles.css` now also matches a reusable class,
+`ely-button.btn-brand .btn-custom.filled:not(:disabled)`, so there's no second copy of the
+colours. The button has `class="btn-brand"` + `appearance="filled"`, and `variant="accent"` is
+dropped since the rule overrides it. `:not(:disabled)` is only on the shared selector: it
+keeps elyui's grey disabled state, which the (0,3,1) rule would otherwise beat. The header
+Register is never disabled, so its selector is unchanged. CMS has no `btn-brand` yet, since
+nothing there needs it.
+
+**Verify.**
+- `/borrow` → Open Borrow Form: Submit Request is a full-width gold button with dark brown
+  text, matching Register on the logged-out header.
+- Submitting still works, and so does the empty-field error.
+- The logged-out header Register looks unchanged.
