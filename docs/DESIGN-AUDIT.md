@@ -17,7 +17,7 @@ checked by hand), `awaiting release` (fixed in elyui, waiting on publish + app b
 - **Date:** 2026-10-24
 - **Area:** Header (`ely-navbar`), both apps
 - **Repos:** elyui (fix), AMS + CMS (dependency bump only)
-- **Status:** awaiting release (elyui `0.9.2`)
+- **Status:** awaiting release (elyui `0.9.2`, which also carries #5 and the planned `width-filled` fix noted in #4)
 
 **Symptom.** In the header brand ("Asset Management System" / "Curriculum Management System"),
 the bottoms of **g** and **y** are cut off.
@@ -131,3 +131,89 @@ image sits behind it, and the top gradient darkens it, so check it by eye.
 - Click both: Login still opens the login flow, and Register still goes to the CMS register
   page.
 - Log in: the buttons are replaced by the avatar menu as before.
+
+---
+
+## 4. Login dialog: drop the CMS title, filled Login button
+
+- **Date:** 2026-10-24
+- **Area:** Login dialog, both apps
+- **Repos:** AMS, CMS
+- **Status:** awaiting verification. The button icon also needs #5 (elyui `0.9.2`).
+
+**Change.**
+- **CMS:** removed the `<ely-title-section>Login</ely-title-section>` heading (and the
+  `TitleSection` import it no longer needs) from `login-dialog.component.html`. The AMS
+  dialog never had one.
+- **Size (CMS):** the CMS dialog measured 368×161 against AMS's 280×159. CMS's
+  `.login-container` had `min-width: 320px`, and 320 + `2em` padding on each side (24px each)
+  = 368. `login-dialog.component.css` is now the same as AMS's: no min-width, and
+  `.action-wrapper { display: inline-block }`, which lets the `width-filled` Login button span
+  the dialog, as it does in AMS (see "Planned for elyui 0.9.2" below).
+- **Inputs (CMS):** both login inputs are now `[hasRadius]="false"` (square corners), like AMS's,
+  which the underline style below needs.
+- **Input style (CMS):** the login inputs now match AMS: no fill and no box, just a line
+  underneath that turns green on focus. AMS gets this from its global `field-underline` rule.
+  CMS had no such rule, so it kept elyui's grey fill and full border. Both `field-underline`
+  rules (base + `:focus-within`) are copied from AMS's `src/styles.css` into a new "Field
+  Commons" section of CMS's, and applied with `class="field-underline"` plus
+  `[hasRadius]="false"` on both inputs, the same pair AMS uses. (An interim
+  `field-transparent` rule, fill only, was replaced by this before commit.)
+- **Both:** the Login button is now `appearance="filled"` (it was elyui's default, `tonal`), still
+  `variant="primary"`: a solid green button.
+
+**Known concern: contrast of the filled button.** elyui's filled text is `--color-text-white`
+(`#e3e2e6`) on `--color-text-primary-default` (`#539364`), about **2.8:1**. That's below
+WCAG's 4.5:1 for normal-size text. It affects every filled primary button, not only this one.
+Candidate for a later entry.
+
+**Differences between the two dialogs that remain (not touched, possible next steps):**
+- AMS overrides the Material dialog surface (`--bg` background, 10px corners, 600px max width)
+  in `custom-theme.scss`. CMS uses Material's defaults.
+
+**Planned for elyui 0.9.2 (next patch): `width-filled` only half works.** `width="width-filled"` sets
+`width: 100%` on the inner `<button>`, but the `ely-button` host has no display or width of its
+own. So "100%" means 100% of whatever box the host ends up in:
+- Inside a block (AMS's `inline-block` `.action-wrapper`, stretched by the column flex
+  container), the button spans the row.
+- Inside a flex row (both apps' global `.action-wrapper`), the host is a flex item that shrinks
+  to its text, so the button does too.
+
+The fix belongs in elyui, the same way `ely-input` does `width-auto`: a host class binding plus
+`:host(.width-filled) { display: block; width: 100%; }`. It would visibly widen every
+`width-filled` button that sits in a global `.action-wrapper` today: the equipment card's Add,
+class-schedule's Submit Request, the update-quantity dialog's actions, and both apps'
+change-password dialogs. CMS register (in a `.footer`) needs checking too. It gets its own entry, because `ely-input` already handles its own width on the host and `ely-button` doesn't yet.
+
+**Verify.**
+- CMS `localhost:4201` → Login: no "Login" heading. The dialog is about 280px wide like AMS (not
+  368), the Login button spans the full width, and both inputs are an underline only, like AMS (green when focused).
+- AMS `/login` → Login, and CMS: the button is solid green with light text. Before elyui
+  `0.9.2`, the login icon is invisible on it (see #5).
+- Login still works in both, including Enter-to-submit in CMS.
+
+---
+
+## 5. elyui: icons on filled buttons match the background
+
+- **Date:** 2026-10-24
+- **Area:** `ely-button` with `icon` + `appearance="filled"`, every consumer
+- **Repos:** elyui
+- **Status:** awaiting release (elyui `0.9.2`, same release as #1)
+
+**Symptom.** Found while doing #4. A filled button's icon disappears. `ely-button` passes its
+`variant` down to `ely-icon`, which paints itself in that variant's text colour. A filled
+button's background is that same colour.
+
+**Fix.** elyui:
+- `icon/icon.css`: each variant colour is now
+  `var(--icon-color, <variant colour>)`. That's a new override hook, and nothing changes when it's
+  unset.
+- `button/button.css`: `.btn-custom.filled` sets `--icon-color: currentColor`, so the icon
+  follows the button's text colour. That includes the grey of a disabled button and any app
+  override of the text colour.
+
+A custom property rather than `::ng-deep`, which elyui doesn't use anywhere and is deprecated.
+
+**Verify.** After installing `0.9.2`: the login button in both apps shows the login icon in the
+same light colour as its text. Tonal, outlined and ghost buttons with icons look unchanged.
