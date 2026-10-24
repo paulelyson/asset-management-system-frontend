@@ -560,3 +560,28 @@ nothing there needs it.
   text, matching Register on the logged-out header.
 - Submitting still works, and so does the empty-field error.
 - The logged-out header Register looks unchanged.
+
+---
+
+## 15. Toolbar filter badges: borderless
+
+- **Date:** 2026-10-24
+- **Area:** Filter badges in all six list toolbars. AMS: inventory, borrow,
+  borrowed-equipment. CMS: course, location, user.
+- **Repos:** AMS, CMS (no elyui change, no CSS)
+- **Status:** awaiting verification
+
+**Change.** Filter badges drop their 1px outline and keep the soft grey fill: elyui's own
+`[hasBorder]="false"` on each toolbar `ely-badge`. That's a template change only.
+
+(First pass added an app-side `badge-outline` class plus a global rule to remove the fill
+instead. It was replaced before commit, since elyui already has the input for this, and no
+global override is needed.)
+
+Not applied to the status/condition badges inside data rows. Those keep their borders.
+
+**Verify.**
+- AMS `/inventory`, `/borrow`, `/borrowed-equipment` and CMS `/course`, `/location`,
+  `/user`: apply a filter or search. The badge is a grey chip with no outline, and its close
+  icon still clears the filter.
+- Row status badges are unchanged.
