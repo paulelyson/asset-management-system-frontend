@@ -90,12 +90,14 @@ export class EquipmentService {
       actions.push({
         type: 'button',
         name: 'Update',
+        variant: 'primary',
         icon: 'edit',
         size: 'sm'
       })
       actions.push({
         type: 'button',
         name: 'Create a Copy',
+        variant: 'primary',
         icon: 'content_copy',
         size: 'sm',
         tooltip: 'Create a new equipment with the same details as this one'

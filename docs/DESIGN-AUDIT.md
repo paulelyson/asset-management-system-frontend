@@ -17,7 +17,7 @@ checked by hand), `awaiting release` (fixed in elyui, waiting on publish + app b
 - **Date:** 2026-10-24
 - **Area:** Header (`ely-navbar`), both apps
 - **Repos:** elyui (fix), AMS + CMS (dependency bump only)
-- **Status:** awaiting release (elyui `0.9.2`, which also carries #5 and the planned `width-filled` fix noted in #4)
+- **Status:** awaiting release (elyui `0.9.2`, which also carries #5, #8, #10 and the planned `width-filled` fix noted in #4)
 
 **Symptom.** In the header brand ("Asset Management System" / "Curriculum Management System"),
 the bottoms of **g** and **y** are cut off.
@@ -305,3 +305,116 @@ Filters" button (AMS shows one when any closable badge is visible).
 - `/course`: load more (page 2), then close the search badge. The list restarts from page 1
   with no duplicate or mixed rows.
 - `/user`: the department and search badges still close, and the page badge never shows.
+
+---
+
+## 8. elyui: tab strip shows scroll arrows
+
+- **Date:** 2026-10-24
+- **Area:** `ely-tab`. Seen on CMS `/course` (Courses / Course Offerings tabs), the only `ely-tab` in
+  either app.
+- **Repos:** elyui
+- **Status:** awaiting release (elyui `0.9.2`, same release as #1)
+
+**Symptom.** Scroll arrows at the right end of the tab strip.
+
+**Root cause.** `.tabs` has `overflow-x: auto`, so a long strip scrolls sideways. CSS then
+forces `overflow-y` to `auto` too. The rail was the strip's `border-bottom`, and each tab used
+`margin-bottom: -1px` to pull its 2px indicator down over it. A border sits outside the scroll
+area, so the tabs overflowed it by 1px vertically and the strip got a vertical scrollbar.
+Windows draws that with up/down arrows. macOS hides scrollbars until you scroll, so it doesn't
+show there.
+
+**Fix.** elyui `projects/elyui/src/lib/components/tab/tab.css`:
+- The rail is now `box-shadow: inset 0 -1px 0 var(--color-border-gray-idle)` instead of a
+  border. An inset shadow is drawn inside the box, under the tabs.
+- `margin-bottom: -1px` is removed from `.tab`. The 2px indicator still covers the rail, with
+  nothing overflowing.
+- `.tabs.borderless` now clears the shadow (`box-shadow: none`) instead of the border colour.
+
+The strip's height is unchanged, since the tab no longer overlaps but the rail no longer adds
+height either.
+
+**Verify.** After installing `0.9.2`:
+- CMS `/course`: no arrows or scrollbar on the tab strip.
+- The grey rail runs full width, and the selected tab's accent underline sits on it, 2px, with
+  no gap or double line.
+- Switching tabs still works, by click and by arrow keys.
+
+---
+
+## 9. Row action colours by what the action does
+
+- **Date:** 2026-10-24
+- **Area:** `ely-data-row` action buttons, all lists in both apps
+- **Repos:** AMS, CMS (no elyui change; `RowActionConfig.variant` already existed)
+- **Status:** awaiting verification
+
+**Change.** Every action was neutral, except CMS Users, where every action took the *user's
+status* colour (all green for an active user, including Deactivate). Each action now takes the
+colour of what it does:
+
+| Meaning | Variant | Actions |
+| --- | --- | --- |
+| Look, no change | neutral (default) | View Detail, Details, Changes History, Transactions |
+| Edit | `primary` | Update, Create a Copy |
+| Move forward / confirm | `success` | Approve, Activate, Release, Return, Confirm Returns |
+| Remove / stop | `danger` | Delete, Deactivate, Cancel |
+
+elyui's own demo already uses `danger` for Delete. `primary` and `success` are the same green
+(`#539364`) in both apps today. They're kept apart in the code so they can diverge later.
+
+**Where.**
+- AMS: `services/equipment.service.ts` (`getRowData`), `services/borrow.service.ts`
+  (`getRowActions`)
+- CMS: `services/course.service.ts` (course + offering rows), `services/location.service.ts`,
+  `services/user.service.ts`. In users, the actions no longer use `USER_STATUS_VARIANT`, and the
+  Status badge still does.
+
+**Verify.**
+- AMS `/inventory`: Update and Create a Copy are green, and Details and Changes History are neutral.
+- AMS `/borrowed-equipment` with Enable Cancel on: Cancel is red. Approve, Release, Return
+  and Confirm Returns are green where they appear.
+- CMS `/course`: Update green, Delete red, on both tabs (offerings have no Delete). `/location`:
+  the same.
+- CMS `/user`: Update green, Deactivate red (active user), Activate green (inactive user),
+  View Detail neutral. The Status badge colours are unchanged.
+- Every action still does what it did, since only the colour changed.
+
+---
+
+## 10. elyui: muted text column; CMS offering schedule
+
+- **Date:** 2026-10-24
+- **Area:** `ely-data-row` text columns. Used first by the Schedule column on CMS
+  `/course`, Course Offerings tab.
+- **Repos:** elyui (feature), CMS (one line, after the bump)
+- **Status:** awaiting release (elyui `0.9.2`). CMS line not applied yet (see below).
+
+**Change.** Schedule should read as secondary detail: italic, grey, smaller. elyui's data row
+had no per-column styling, so there's a new opt-in instead of an app-side CSS override, which
+would have had to target the 5th column by position:
+- `models/ui/data-row.model.ts`: `RowColumnConfig.muted?: boolean`, for `type: 'text'` only.
+- `components/data-row/data-row.html`: the text column gets `[class.col--muted]="column.muted"`.
+- `components/data-row/data-row.css`: `.col--text.col--muted` sets italic,
+  `--color-text-gray-light` (the title subtitle's colour), and `font-size:
+  var(--row-muted-font)`. That's one step below the body font: xs→xs, sm→xs, md→sm, lg→sm.
+- Demo (`src/app/app.ts`, `demo-snippets.ts`): a muted "Checked" column in the data-row example.
+
+It's an added API, so semver would call it a minor release (`0.10.0`). It ships in the
+`0.9.2` already in progress, as agreed.
+
+**CMS step, after installing 0.9.2.** In `services/course.service.ts`,
+`getCourseOfferingRowData`, change the Schedule column to
+`{ id: 4, type: 'text', header: 'Schedule', content: schedule, weight: 1, muted: true }`.
+It isn't applied yet: against 0.9.1, `muted` is an unknown property in a `RowColumnConfig[]`
+literal, and TypeScript would fail the whole CMS build.
+
+**Known concern: contrast.** At the default `sm` row size, muted text is 10px
+`#adb5bd` on white, about 2.1:1. It's the same colour as the existing title subtitles, but
+smaller. Fine for decoration, weak for information people need to read. Watch it when
+verifying.
+
+**Verify.** After installing 0.9.2 and applying the CMS line: on CMS `/course`, Course Offerings tab, each
+schedule line is italic, light grey and smaller than Instructor/Offer Code. Nothing else in
+any list changes.

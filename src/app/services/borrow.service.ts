@@ -165,6 +165,7 @@ export class BorrowService {
     if (filter.enable_cancel && canCancel && (isBorrower || isApprover)) {
       actions.push({
         name: 'Cancel',
+        variant: 'danger',
         tooltip: 'Cancel Request',
         type: 'button',
         size: 'sm',
@@ -176,6 +177,7 @@ export class BorrowService {
     if (isApprover && canApprove) {
       actions.push({
         name: 'Approve',
+        variant: 'success',
         tooltip: 'Approve Request',
         type: 'button',
         size: 'sm',
@@ -189,6 +191,7 @@ export class BorrowService {
     if (isLabStaff && canRelease) {
       actions.push({
         name: 'Release',
+        variant: 'success',
         tooltip: 'Release Equipment',
         type: 'button',
         size: 'sm',
@@ -201,6 +204,7 @@ export class BorrowService {
       actions.push({
         icon: 'keyboard_return',
         name: 'Return',
+        variant: 'success',
         tooltip: 'Return Equipment',
         type: 'button',
         size: 'sm',
@@ -213,6 +217,7 @@ export class BorrowService {
       actions.push({
         icon: 'keyboard_return',
         name: 'Confirm Returns',
+        variant: 'success',
         tooltip: 'Confirm Returns',
         type: 'button',
         size: 'sm',
