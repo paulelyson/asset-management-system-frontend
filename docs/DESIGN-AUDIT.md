@@ -217,3 +217,45 @@ A custom property rather than `::ng-deep`, which elyui doesn't use anywhere and 
 
 **Verify.** After installing `0.9.2`: the login button in both apps shows the login icon in the
 same light colour as its text. Tonal, outlined and ghost buttons with icons look unchanged.
+
+---
+
+## 6. CMS toolbars aligned with AMS's: padding, underline search
+
+- **Date:** 2026-10-24
+- **Area:** List toolbars. CMS: course, location, user. Reference: AMS inventory, borrow,
+  borrowed-equipment.
+- **Repos:** CMS
+- **Status:** awaiting verification
+
+**Differences found (CMS vs AMS):**
+- No `padding: 1rem 0` on `.toolbar-container`, so the CMS toolbar sat tight against the title
+  and the list.
+- The search input was elyui's boxed, grey-filled default. AMS uses `field-underline` +
+  `[hasRadius]="false"`: no fill and no box, just an underline that turns green on focus.
+- Spacer as an inline `style="flex: 1"` instead of a `.spacer` class.
+- `.badge-wrapper` where AMS uses `.filter-badge-wrapper` (same styles).
+
+**Change.** In each of the three CMS toolbars (`course-toolbar`, `location-toolbar`,
+`user-toolbar`):
+- `*.component.css` replaced with AMS's toolbar CSS (`.toolbar-container` with
+  `padding: 1rem 0`, `.filter-badge-wrapper`, `.spacer`).
+- In the template, the search input is `class="field-underline"` + `[hasRadius]="false"`, the
+  badges sit in `.filter-badge-wrapper`, and the spacer is `<span class="spacer">`.
+
+The `field-underline` rule is the one ported to CMS's `src/styles.css` in #4. Its comment
+now lists the toolbars too.
+
+**Left alone:**
+- AMS's borrow toolbar has a ≤480px wrap layout that its other two toolbars don't have. Not
+  ported, since it isn't a shared AMS pattern yet.
+- `ely-title-section` bottom border: CMS hides it on Courses and Locations
+  (`[showBottomBorder]="false"`) but shows it on Users. AMS's Inventory shows it. That's a page
+  heading issue, not a toolbar one, and a candidate for its own entry.
+
+**Verify.** CMS `/course` (both tabs), `/location`, `/user`:
+- The toolbar has the same vertical breathing room as AMS `/inventory`.
+- The search is an underline only, with no box or fill, and turns green on focus.
+- Searching still filters the list and updates the URL.
+- Badges still show, and on `/user` closing a badge still clears that filter.
+- The "New …" button still sits right before the search.
