@@ -199,6 +199,11 @@
   --color-bg-header-hover: #d2ead8;
   /* The app's name: the gold of the homepage title, reused for the navbar brand. */
   --color-text-brand: var(--color-accent);
+  /* Text and hover tint over the dark homepage image (the logged-out header). */
+  --color-text-on-hero: #ffffffe6;
+  --color-bg-on-hero-hover: #ffffff26;
+  /* Dark text that reads on a --color-text-brand fill. */
+  --color-text-on-brand: #2d1f00;
 
   /* elyui's menu panel, matched to the header. Must live here, not in the
      header's CSS: the panel renders in an overlay outside the header. */
@@ -397,6 +402,23 @@
 ely-navbar .navbar .navbar__brand {
   color: var(--color-text-brand);
   font-weight: 500;
+}
+
+/*
+ * Logged-out header buttons, which only ever sit over the dark homepage image.
+ * elyui sets --btn-* on the variant class, so they're set on the inner button
+ * here; `.btn-custom.<appearance>` brings this to (0,3,2), past the variant's (0,3,0).
+ */
+ely-navbar ely-button.header-login .btn-custom.ghost {
+  --btn-fg: var(--color-text-on-hero);
+  --btn-bg: var(--color-bg-on-hero-hover);
+  border-color: var(--color-text-on-hero);
+}
+
+/* elyui's filled text is a fixed white, not a --btn-* token, so it's set directly. */
+ely-navbar ely-button.header-register .btn-custom.filled {
+  --btn-fg: var(--color-text-brand);
+  color: var(--color-text-on-brand);
 }
 
 /* Field Commons */

@@ -20,7 +20,9 @@
       </div>
     </ely-menu>
   } @else {
-    <ely-button size="lg" (btnclicked)="login()" appearance="ghost"> Login </ely-button>
-    <ely-button size="lg" (btnclicked)="register()" appearance="filled" variant="accent"> Register </ely-button>
+    <ely-button class="header-login" size="lg" (btnclicked)="login()" appearance="ghost"> Login </ely-button>
+    <ely-button class="header-register" size="lg" (btnclicked)="register()" appearance="filled" variant="accent">
+      Register
+    </ely-button>
   }
 </ely-navbar>

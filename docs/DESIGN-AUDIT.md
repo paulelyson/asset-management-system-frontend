@@ -55,7 +55,7 @@ at every size. Library version bumped to `0.9.2`. No app CSS changes.
 - **Date:** 2026-10-24
 - **Area:** Header (`ely-navbar`) brand title, both apps
 - **Repos:** AMS, CMS (no elyui change)
-- **Status:** awaiting verification
+- **Status:** done (confirmed 2026-10-24)
 
 **Change.** The navbar brand title is now gold (`#f1b12b`) at weight 500 (elyui uses 600), matching the large homepage /
 landing-page title. Before, it used elyui's neutral `--navbar-accent`, which is the body-text
@@ -89,3 +89,45 @@ text. Decide after seeing it. If it's too faint, one option is to keep the gold 
   active nav link stays its usual accent colour and is not gold.
 - CMS `localhost:4201`, logged out and logged in: the same for "Curriculum Management System".
 - Check that the gold is readable on the light logged-in header (see the concern above).
+
+---
+
+## 3. Logged-out header buttons: white ghost Login, gold Register
+
+- **Date:** 2026-10-24
+- **Area:** Header (`ely-navbar`) Login / Register buttons, logged out, so always over the dark
+  homepage image
+- **Repos:** AMS, CMS (no elyui change)
+- **Status:** awaiting verification
+
+**Change.**
+- **Login:** ghost, text and a 1px border in white at 90% (`#ffffffe6`). Hover is a faint white tint (`#ffffff26`)
+  instead of elyui's light grey, because white text on the grey would disappear. CMS's Login
+  was `outlined`, and is now `ghost` like AMS.
+- **Register:** filled with the brand gold (`--color-text-brand`), text dark brown `#2d1f00`
+  (`rgb(45, 31, 0)`).
+
+**How.** Each app's `src/styles.css`, Header block of `:root`, has new tokens:
+`--color-text-on-hero: #ffffffe6`, `--color-bg-on-hero-hover: #ffffff26`,
+`--color-text-on-brand: #2d1f00`. Header Commons has two new rules, hooked by
+`class="header-login"` / `class="header-register"` on the buttons in each
+`header.component.html`:
+- `ely-navbar ely-button.header-login .btn-custom.ghost` sets `--btn-fg` / `--btn-bg` and `border-color` (elyui's ghost border is transparent).
+- `ely-navbar ely-button.header-register .btn-custom.filled` sets `--btn-fg` (the fill) and
+  `color`. elyui hardcodes filled text to `--color-text-white`, so color has to be set directly.
+
+elyui sets `--btn-*` on the inner button's variant class (0,3,0), so setting them on the
+`ely-button` host would be shadowed. These selectors are (0,3,2). Each rule is tied to its
+appearance (`.ghost` / `.filled`), so it stops applying if the appearance in the template
+changes.
+
+**Contrast.** Brown on gold is about 8.4:1 (good). White on the hero depends on where the
+image sits behind it, and the top gradient darkens it, so check it by eye.
+
+**Verify.**
+- AMS `/login` and CMS `localhost:4201` (logged out): Login is white text with a thin white border. Hovering
+  shows a faint white tint and the text stays readable. Register is a gold button with dark
+  brown text.
+- Click both: Login still opens the login flow, and Register still goes to the CMS register
+  page.
+- Log in: the buttons are replaced by the avatar menu as before.
