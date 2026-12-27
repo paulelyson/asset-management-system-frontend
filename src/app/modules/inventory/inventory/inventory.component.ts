@@ -37,6 +37,7 @@ export class InventoryComponent implements OnInit {
   filterDisplay = computed(() => getFilterDisplay(this.filter(), ['department']));
   selectedDept: WritableSignal<IDepartment> = signal(new Department());
   pendingApproval: WritableSignal<number> = signal(0);
+  total: WritableSignal<number> = signal(0);
   filterEffect = effect(() => {
     const dept = this.filter().department;
     if (dept && isObjectId(dept)) {
@@ -75,9 +76,7 @@ export class InventoryComponent implements OnInit {
         this.hasMore = resp.hasNextPage;
         this.equipment.update((eqpmnt) => [...eqpmnt, ...resp.data]);
         this.pendingApproval.set((resp.meta?.['pendingApprovalCount'] as number) ?? 0);
-        if(resp.total > 25) {
-          this.filter.update((f) => ({ ...f, limit: resp.total }));
-        }
+        this.total.set(resp.total);
       },
     });
   }
@@ -156,8 +155,11 @@ export class InventoryComponent implements OnInit {
         department: this.selectedDept().name,
       }
     };
+    // The report covers every matching item, not just the pages loaded in the list.
     const filter = {
       ...this.filter(),
+      page: 1,
+      limit: this.total() || this.filter().limit,
       department: this.selectedDept()._id,
     }
     this.equipmentService
