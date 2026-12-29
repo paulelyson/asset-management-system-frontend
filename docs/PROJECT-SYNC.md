@@ -444,12 +444,17 @@ sees only themselves. The user write side landed 2026-09-27 and reuses that poli
 
 ## Cross-repo working rules
 
-- No `npm`/`ng`/`nest` commands, no git write commands (add/commit/push) — the user runs
-  and tests everything themself. Read-only shell commands (`ls`, `grep`, file moves within
-  the four repos above) are fine.
-- Every code change ends with a suggested commit message in the format below — see
-  `CLAUDE.md` in each repo for the convention.
-- Separate `CLAUDE.md` per repo (this file is the only *cross*-repo doc).
+Each live repo has its own `CLAUDE.md` with the full operating rules, and its own Claude session.
+What holds across all five:
+
+- **A session edits its own repo only.** Siblings are read for reference. A change another repo
+  needs is handed to the user as text, and they take it to that repo's session.
+- **The AMS frontend session keeps the cross-repo docs**: this file, `BACKLOG.md` and
+  `DESIGN-AUDIT.md`. The other sessions hand over the lines to add.
+- No `npm`/`ng`/`nest` commands and no git write commands. The user runs, tests and commits
+  everything.
+- Every code change ends with a suggested commit message and a full test handover — see
+  `CLAUDE.md` in each repo for both formats.
 - File naming: kebab-case, NestJS-style, type-suffixed (`*.model.ts`, `*.service.ts`,
   `*.dto.ts`) — see each repo's `CLAUDE.md` for the specific target set. Rename
   opportunistically when a file is touched; no bulk renaming pass.
